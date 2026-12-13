@@ -70,14 +70,18 @@ static void picassoLogThread(void *,wait_result_t) {
     thread_terminate(current_thread());
 }
 }
-// Exact Picasso layout measured in build164. Root authentication and both GPT
-// CRC checks still precede initialization. No writes to the root or GPT.
+// Picasso layout measured on THIS device (256 GB variant, LUN 0 GPT read at
+// boot): partition 2883584..30944250, store window first=25439066, GPT CRCs
+// 4607b886/7a8e105c. The upstream build164 numbers (15330298, 3c17a352,
+// d82988c2) belong to a 128 GB variant and never match this hardware.
+// Root authentication and both GPT CRC checks still precede initialization.
+// No writes to the root or GPT.
 extern "C" int picasso_data_init_begin(uint64_t pages,const uint8_t seed[32]) {
     uint32_t request=0;PE_parse_boot_argn("picasso-data-replace-20g",&request,sizeof(request));
-    if(!seed || pages!=5242880 || gStoreRegionBlocks!=5243041 || gStoreRegionFirst!=9825114 ||
-       gStoreGeometry.first!=2883584 || gStoreGeometry.last!=15330298 ||
+    if(!seed || pages!=5242880 || gStoreRegionBlocks!=5243041 || gStoreRegionFirst!=25439066 ||
+       gStoreGeometry.first!=2883584 || gStoreGeometry.last!=30944250 ||
        gStoreGeometry.imageBytes!=8380219392ULL || reserveBlocks()!=262144 ||
-       gStoreGeometry.headerCrc!=0x3c17a352 || gStoreGeometry.entriesCrc!=0xd82988c2 ||
+       gStoreGeometry.headerCrc!=0x4607b886 || gStoreGeometry.entriesCrc!=0x7a8e105c ||
        native_ufs_store_gpt_check() || !picassoRecordWindowOpen())return 0;
     uint8_t identity[picasso_data_init::identityBytes]={};
     picasso_record::put64(identity,gStoreGeometry.first);
