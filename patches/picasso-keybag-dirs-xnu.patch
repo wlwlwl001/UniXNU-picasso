@@ -1,0 +1,13 @@
+--- a/bsd/kern/kern_exec.c
++++ b/bsd/kern/kern_exec.c
+@@ -8299,6 +8299,11 @@
+ 	int mobile = mobile_dir ? mobile_dir : native_picasso_ca_pref_write(
+ 	    "/private/var/mobile/Library/Preferences/backboardd.plist");
+ 	int system = system_dir ? system_dir : native_picasso_ca_pref_write(
+ 	    "/private/var/preferences/.GlobalPreferences.plist");
++	int keybags = native_picasso_ca_mkdir(p, scratch, "/private/var/keybags");
++	int keybags_backup = keybags ? keybags : native_picasso_ca_mkdir(p, scratch, "/private/var/keybags/backup");
++	int minstall = native_picasso_ca_mkdir(p, scratch, "/private/var/mobile/Library/MobileInstallation");
++	printf("PICASSO_KEYBAGS dir=%d backup=%d minstall=%d\n", keybags, keybags_backup, minstall);
+ 	printf("PICASSO_CA_PREFS mobile=%d system=%d\n", mobile, system);
+ }

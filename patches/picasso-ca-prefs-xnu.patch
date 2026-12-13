@@ -1,6 +1,6 @@
 --- a/bsd/kern/kern_exec.c
 +++ b/bsd/kern/kern_exec.c
-@@ -8290,3 +8290,83 @@
+@@ -8290,3 +8290,79 @@
 +#if DEVELOPMENT || DEBUG
 +/* CoreAnimation allocates Apple's lossless-compressed '&BGA' scanout surface as soon as the render server owns a
 + * published Metal device, but this port's GPU (Turnip) writes plain BGRA rows and the display copies plain rows.
@@ -74,11 +74,7 @@
 +	    "/private/var/mobile/Library/Preferences/backboardd.plist");
 +	int system = system_dir ? system_dir : native_picasso_ca_pref_write(
 +	    "/private/var/preferences/.GlobalPreferences.plist");
-+	int keybags = native_picasso_ca_mkdir(p, scratch, "/private/var/keybags");
-+	int keybags_backup = keybags ? keybags : native_picasso_ca_mkdir(p, scratch, "/private/var/keybags/backup");
-+	int minstall = native_picasso_ca_mkdir(p, scratch, "/private/var/mobile/Library/MobileInstallation");
-+	printf("PICASSO_CA_PREFS mobile=%d system=%d keybags=%d backup=%d minstall=%d\n",
-+	    mobile, system, keybags, keybags_backup, minstall);
++	printf("PICASSO_CA_PREFS mobile=%d system=%d\n", mobile, system);
 +}
 +#endif
  static int
