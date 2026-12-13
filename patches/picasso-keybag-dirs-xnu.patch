@@ -1,13 +1,52 @@
 --- a/bsd/kern/kern_exec.c
 +++ b/bsd/kern/kern_exec.c
-@@ -8299,6 +8299,10 @@
- 	int mobile = mobile_dir ? mobile_dir : native_picasso_ca_pref_write(
+@@ -8288,5 +8288,49 @@ native_picasso_ca_prefs(proc_t p, user_addr_t scratch)
  	    "/private/var/mobile/Library/Preferences/backboardd.plist");
  	int system = system_dir ? system_dir : native_picasso_ca_pref_write(
  	    "/private/var/preferences/.GlobalPreferences.plist");
-+	int keybags = native_picasso_ca_mkdir(p, scratch, "/private/var/keybags");
-+	int keybags_backup = keybags ? keybags : native_picasso_ca_mkdir(p, scratch, "/private/var/keybags/backup");
-+	int minstall = native_picasso_ca_mkdir(p, scratch, "/private/var/mobile/Library/MobileInstallation");
-+	printf("PICASSO_KEYBAGS dir=%d backup=%d minstall=%d\n", keybags, keybags_backup, minstall);
++	{
++		struct mkdir_args kb_req = {.path = scratch + 0xb00, .mode = 0755};
++		int32_t kb_res = 0;
++		int kb_copy = copyout("/private/var/keybags", kb_req.path, 22);
++		int kb_raw = kb_copy ? kb_copy : mkdir(p, &kb_req, &kb_res);
++		printf("PICASSO_KBRAW keybags pid=%d copy=%d mkdir=%d result=%d\n",
++		    p ? proc_pid(p) : -1, kb_copy, kb_raw, (int)kb_res);
++		kb_copy = copyout("/private/var/keybags", kb_req.path, 22);
++		kb_res = 0;
++		kb_raw = kb_copy ? kb_copy : mkdir(current_proc(), &kb_req, &kb_res);
++		printf("PICASSO_KBRAW keybags-current copy=%d mkdir=%d result=%d\n",
++		    kb_copy, kb_raw, (int)kb_res);
++		kb_copy = copyout("/private/var/mobile/Library/MobileInstallation", kb_req.path, 44);
++		kb_res = 0;
++		kb_raw = kb_copy ? kb_copy : mkdir(p, &kb_req, &kb_res);
++		printf("PICASSO_KBRAW minstall copy=%d mkdir=%d result=%d\n",
++		    kb_copy, kb_raw, (int)kb_res);
++	}
++	{
++		vfs_context_t kb_ctx = vfs_context_current();
++		const char *kb_paths[6] = {"/private/var", "/private/var/keybags",
++		    "/private/var/keybags/backup", "/private/var/mobile",
++		    "/private/var/mobile/Library", "/private/var/mobile/Library/MobileInstallation"};
++		int kb_i;
++		for (kb_i = 0; kb_i < 6; kb_i++) {
++			vnode_t kb_vp = NULLVP;
++			int kb_err = vnode_lookup(kb_paths[kb_i], VNODE_LOOKUP_NOFOLLOW, &kb_vp, kb_ctx);
++			if (kb_err) {
++				printf("PICASSO_KBV %s err=%d\n", kb_paths[kb_i], kb_err);
++				continue;
++			}
++			struct vnode_attr kb_va;
++			VATTR_INIT(&kb_va);
++			VATTR_SET(&kb_va, va_type, 0);
++			VATTR_SET(&kb_va, va_mode, 0);
++			int kb_attr = vnode_getattr(kb_vp, &kb_va, kb_ctx);
++			printf("PICASSO_KBV %s type=%d mode=%o attr=%d\n", kb_paths[kb_i],
++			    kb_attr ? -1 : (int)kb_va.va_type,
++			    kb_attr ? 0 : (unsigned)kb_va.va_mode, kb_attr);
++			vnode_put(kb_vp);
++		}
++	}
++	printf("PICASSO_KBWRITE probe=%d\n",
++	    native_picasso_ca_pref_write("/private/var/keybags/.picasso-write-probe"));
  	printf("PICASSO_CA_PREFS mobile=%d system=%d\n", mobile, system);
  }
