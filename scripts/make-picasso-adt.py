@@ -238,8 +238,12 @@ def main():
                       ('#size-cells', struct.pack('<I', 0))], children=cpus),
         *([node('psci', [('compatible', b'arm,psci-1.0\0'), ('method', args.psci_method.encode() + b'\0')])] if len(cpus) > 1 else []),
         # Suspend/resume is not implemented for this board. Block CPU parking.
+        # keybagd looks up the zero-length no-effaceable-storage flag in IODeviceTree:/defaults
+        # and only checks whether it exists; with it, MobileKeyBag uses a fixed fake BAG1 key and
+        # creates /private/var/keybags/systembag.kb instead of failing on absent effaceable storage.
         node('defaults', [('sleep-disabled', struct.pack('<I', 1)),
-                          ('kern.maxvnodes', struct.pack('<I', 32768))]),
+                          ('kern.maxvnodes', struct.pack('<I', 32768)),
+                          ('no-effaceable-storage', b'')]),
         node('options', []),
         # The selected port gesture model has no Home button. Publish only
         # Picasso's three buttons; do not invent the iPhone's ringer switch.
